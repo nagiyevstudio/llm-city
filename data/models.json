@@ -7241,6 +7241,108 @@
     "https://thinkingmachines.ai/model-card/inkling-2-small/"
    ],
    "note": "A closed model whose maker still published the architecture, so the building follows the model card rather than a guess. A new model, not a post-trained Inkling-Small: more layers, more experts and twice the size. Available only through the Tinker platform; some sites claim open weights are planned, the card does not say so."
+  },
+  {
+   "id": "inkling-2-mini",
+   "name": "Inkling 2 Mini",
+   "provider": "Thinking Machines",
+   "kind": "llm",
+   "open_weights": true,
+   "license": "apache-2.0",
+   "released": {
+    "value": "2026-11-20",
+    "status": "known",
+    "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+    "note": "release date per model card; the repository was created on Nov 17"
+   },
+   "total_params": {
+    "value": 26400000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+    "note": "26.4B per model card"
+   },
+   "active_params": {
+    "value": 3400000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+    "note": "3.4B per single pass; each extra pass through the core adds about 1.0B, so ≈5.4B per token with three passes"
+   },
+   "layers": {
+    "value": [
+     {
+      "count": 6,
+      "kind": "moe",
+      "ffn_per_expert": 7962624,
+      "experts": 128,
+      "active": 8,
+      "shared": 0,
+      "label": "input (prelude)"
+     },
+     {
+      "count": 12,
+      "kind": "moe",
+      "ffn_per_expert": 7962624,
+      "experts": 128,
+      "active": 8,
+      "shared": 0,
+      "label": "recurrent core",
+      "loop": {
+       "passes": 3,
+       "max": 3
+      }
+     },
+     {
+      "count": 6,
+      "kind": "moe",
+      "ffn_per_expert": 7962624,
+      "experts": 128,
+      "active": 8,
+      "shared": 0,
+      "label": "output (coda)"
+     }
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json",
+    "note": "floors: layers from bottom to top; ffn = FFN parameters of one expert (gated, 3·hidden·intermediate: hidden 2304, intermediate 1152); layers 6–17 run three times with shared weights (loop_config), 48 layer applications per token; attention: five local layers (1024-token window) per global layer"
+   },
+   "context": {
+    "value": 1048576,
+    "status": "known",
+    "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json",
+    "note": "model_max_length in config.json"
+   },
+   "input": {
+    "value": [
+     "text",
+     "image"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+   },
+   "output": {
+    "value": [
+     "text"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+   },
+   "annexes": [
+    {
+     "kind": "vision",
+     "name": "vision encoder",
+     "value": 290000000.0,
+     "status": "known",
+     "source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json",
+     "note": "ViT, 23 layers, hidden 1024; counted from config.json"
+    }
+   ],
+   "sources": [
+    "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+    "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json",
+    "https://thinkingmachines.ai/news/inkling-2-mini/",
+    "https://huggingface.co/thinkingmachines/TML-d24-varloop-research"
+   ],
+   "note": "The first open looped transformer from Thinking Machines and the first building in the park whose recurrent core is confirmed by a config, not inferred. Its own architecture, not based on another model. Runs locally on a 32 GB Mac. A research twin, TML-d24-varloop-research, shares its pretraining and can run the core 1 to 5 times."
   }
  ]
 }
