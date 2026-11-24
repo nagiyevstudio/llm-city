@@ -380,6 +380,111 @@
    }
   },
   {
+   "id": "glm-5.4",
+   "name": "GLM-5.4",
+   "provider": "Z.ai",
+   "kind": "llm",
+   "open_weights": false,
+   "license": null,
+   "released": {
+    "value": "2026-11-23",
+    "status": "known",
+    "source": "https://z.ai/blog/glm-5.4",
+    "note": "blog post date; weights are promised after safety hardening"
+   },
+   "total_params": {
+    "value": 753000000000.0,
+    "status": "known",
+    "source": "https://z.ai/blog/glm-5.4",
+    "note": "\"750B scale\" per the blog: the GLM-5 base (753B in the open GLM-5.3 weights) plus small per-iteration gates"
+   },
+   "active_params": {
+    "value": null,
+    "status": "known",
+    "source": "https://z.ai/blog/glm-5.4",
+    "note": "not stated; the second pass through the core adds the core's active part again"
+   },
+   "layers": {
+    "value": [
+     {
+      "count": 3,
+      "kind": "dense",
+      "ffn_per_expert": 226492416
+     },
+     {
+      "count": 24,
+      "kind": "moe",
+      "ffn_per_expert": 37748736,
+      "experts": 256,
+      "active": 8,
+      "shared": 1,
+      "label": "input (prelude)"
+     },
+     {
+      "count": 28,
+      "kind": "moe",
+      "ffn_per_expert": 37748736,
+      "experts": 256,
+      "active": 8,
+      "shared": 1,
+      "label": "recurrent core",
+      "loop": {
+       "passes": 2,
+       "max": 2
+      }
+     },
+     {
+      "count": 23,
+      "kind": "moe",
+      "ffn_per_expert": 37748736,
+      "experts": 256,
+      "active": 8,
+      "shared": 1,
+      "label": "output (coda)"
+     }
+    ],
+    "status": "estimate",
+    "confidence": "high",
+    "source": "https://z.ai/blog/glm-5.4",
+    "note": "floors and experts are those of the GLM-5 base (config.json of GLM-5.3); the blog says 28 middle layers run twice, 106 layer applications per token; which 28 is not stated, so the core is placed in the middle"
+   },
+   "context": {
+    "value": 1048576,
+    "status": "known",
+    "source": "https://docs.z.ai/guides/llm/glm-5.4",
+    "note": "output up to 128k"
+   },
+   "input": {
+    "value": [
+     "text",
+     "image",
+     "video",
+     "file"
+    ],
+    "status": "known",
+    "source": "https://docs.z.ai/guides/llm/glm-5.4"
+   },
+   "output": {
+    "value": [
+     "text"
+    ],
+    "status": "known",
+    "source": "https://docs.z.ai/guides/llm/glm-5.4"
+   },
+   "sources": [
+    "https://z.ai/blog/glm-5.4",
+    "https://docs.z.ai/guides/llm/glm-5.4",
+    "https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json"
+   ],
+   "retrain": {
+    "value": "GLM-5 base",
+    "status": "known",
+    "source": "https://z.ai/blog/glm-5.4",
+    "note": "not pretrained from scratch: the pretrained GLM-5 base was turned into a loop transformer by continued training, with per-token gates on each pass, a shared KV cache plus a sliding window for the second pass, and reused sparse-attention indices"
+   },
+   "note": "Z.ai's first loop transformer: the same weights as the GLM-5 base, with 28 middle layers run twice. Z.ai claims intelligence comparable to 2–3T models. Shorter visible reasoning, but prone to \"marathon thinking\". Up to 200 tokens/s. Unlike the open GLM-5.3 it accepts images and video; the vision encoder is not described. Available in the GLM Coding Plan and chat; API and weights are promised later."
+  },
+  {
    "id": "qwen4-max",
    "name": "Qwen4-Max",
    "provider": "Alibaba Qwen",
