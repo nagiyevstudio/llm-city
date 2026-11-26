@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createAnimator } from './anim.js';
 import { createShoot } from './shoot.js';
 
@@ -114,15 +115,21 @@ function rng(seed) {
   return () => ((s = (s * 16807) % 2147483647) / 2147483647);
 }
 
-function canvasTex(w, h, draw, srgb = true) {
+function canvasEl(w, h, draw) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
+  return c;
+}
+
+function texOf(c, srgb = true) {
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return t;
 }
+
+const canvasTex = (w, h, draw, srgb = true) => texOf(canvasEl(w, h, draw), srgb);
 
 const bandThickness = (ctx) => BAND_BASE + BAND_STEP * Math.max(0, Math.log2(ctx / 131072));
 const runLayerParams = (r) => r.ffn_per_expert * ((r.experts || 1) + (r.shared || 0));
@@ -146,7 +153,7 @@ function facadeTextures(run, rand, faces = 1, litColor = LIT) {
   for (let f = 0; f < run.count; f++) for (let i = 0; i < cols; i++) if (rand() < p) lit.push([f, i]);
 
   // У MoE-этажей стекло: негорящие клетки полупрозрачные, сквозь них видны плотные слои.
-  const map = canvasTex(w, h, (g) => {
+  const map = canvasEl(w, h, (g) => {
     g.fillStyle = dense ? '#d0d0d0' : `rgba(208,208,208,${GLASS_ALPHA})`; g.fillRect(0, 0, w, h);
     if (!dense) {
       g.fillStyle = 'rgba(160,160,160,0.6)';
@@ -157,9 +164,9 @@ function facadeTextures(run, rand, faces = 1, litColor = LIT) {
     g.fillStyle = 'rgba(138,138,138,0.8)';
     for (let f = 0; f <= run.count; f++) g.fillRect(0, f * RH, w, 1);
   });
-  const emissive = canvasTex(w, h, (g) => {
+  const emissive = canvasEl(w, h, (g) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#fff';
+    g.fillStyle = litColor;
     for (const [f, i] of lit) g.fillRect(i * cw + 1, f * RH + 1, cw - 2, RH - 2);
   });
   return { map, emissive };
@@ -177,7 +184,7 @@ function roofTextures(run, rand, litColor = LIT) {
   for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
   const lit = new Set(idx.slice(0, A));
   const cell = (k) => [(k % n) * cs, Math.floor(k / n) * cs];
-  const map = canvasTex(size, size, (g) => {
+  const map = canvasEl(size, size, (g) => {
     g.fillStyle = dense ? '#9a9a9a' : 'rgba(154,154,154,0.7)'; g.fillRect(0, 0, size, size);
     for (let k = 0; k < N; k++) {
       const [x, y] = cell(k);
@@ -185,9 +192,9 @@ function roofTextures(run, rand, litColor = LIT) {
       g.fillRect(x + 1, y + 1, cs - 2, cs - 2);
     }
   });
-  const emissive = canvasTex(size, size, (g) => {
+  const emissive = canvasEl(size, size, (g) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, size, size);
-    g.fillStyle = '#fff';
+    g.fillStyle = litColor;
     for (const k of lit) { const [x, y] = cell(k); g.fillRect(x + 1, y + 1, cs - 2, cs - 2); }
   });
   return { map, emissive };
@@ -231,18 +238,133 @@ function wallMaterial(map, emissiveMap, glass = false, litColor = LIT) {
   return m;
 }
 
-function addEdges(b, mesh, dashed) {
+// Рёбра копятся по зданию и в конце склеиваются: одна линия на здание (и одна пунктирная),
+// а не по линии на каждую часть — так меньше вызовов отрисовки.
+function addEdgeGeometry(b, geometry, dashed, matrix = null) {
   // у круга не рисуем рёбра между сегментами — только верхний и нижний контур
-  const round = mesh.geometry.parameters?.radialSegments > 12;
-  const geo = new THREE.EdgesGeometry(mesh.geometry, round ? 30 : 1);
-  const mat = dashed
-    ? new THREE.LineDashedMaterial({ color: THEMES[state.theme].edge, dashSize: 1.2, gapSize: 0.8 })
-    : new THREE.LineBasicMaterial({ color: THEMES[state.theme].edge });
-  const line = new THREE.LineSegments(geo, mat);
-  if (dashed) line.computeLineDistances();
-  line.position.copy(mesh.position);
-  b.group.add(line);
-  b.edges.push(line);
+  const round = geometry.parameters?.radialSegments > 12;
+  const geo = new THREE.EdgesGeometry(geometry, round ? 30 : 1);
+  if (matrix) geo.applyMatrix4(matrix);
+  b.edgeGeos[dashed ? 'dashed' : 'solid'].push(geo);
+}
+
+function addEdges(b, mesh, dashed) {
+  mesh.updateMatrix();
+  addEdgeGeometry(b, mesh.geometry, dashed, mesh.matrix);
+}
+
+function finishEdges(b) {
+  for (const dashed of [false, true]) {
+    const list = b.edgeGeos[dashed ? 'dashed' : 'solid'];
+    if (!list.length) continue;
+    const geo = list.length === 1 ? list[0] : mergeGeometries(list);
+    const mat = dashed
+      ? new THREE.LineDashedMaterial({ color: THEMES[state.theme].edge, dashSize: 1.2, gapSize: 0.8 })
+      : new THREE.LineBasicMaterial({ color: THEMES[state.theme].edge });
+    const line = new THREE.LineSegments(geo, mat);
+    if (dashed) line.computeLineDistances();
+    b.group.add(line);
+    b.edges.push(line);
+  }
+  b.edgeGeos = null;
+}
+
+// Группы граней с одним материалом ставим подряд: Box из 6 граней с двумя материалами
+// рисуется двумя вызовами, а не шестью.
+function compactGroups(geo, materials) {
+  const uniq = [...new Set(materials)];
+  const src = geo.index.array, out = new src.constructor(src.length);
+  let at = 0;
+  const groups = uniq.map((m, mi) => {
+    const start = at;
+    for (const g of geo.groups) if (materials[g.materialIndex] === m) { out.set(src.subarray(g.start, g.start + g.count), at); at += g.count; }
+    return { start, count: at - start, materialIndex: mi };
+  });
+  geo.setIndex(new THREE.BufferAttribute(out, 1));
+  geo.clearGroups();
+  groups.forEach((g) => geo.addGroup(g.start, g.count, g.materialIndex));
+  return uniq;
+}
+
+// ---------- атлас здания ----------
+// Текстуры всех этажей здания — в одной картинке. Этажи здания склеены в два меша
+// (плотные и стеклянные), каждый рисуется одним вызовом вместо шести граней на группу этажей.
+// Вокруг каждой области — поле из крайних пикселей, чтобы при уменьшении соседи не подмешивались.
+
+const ATLAS_PAD = 4;
+const BOTTOM = { bottom: true };   // дно этажа: просто цвет стены, без рисунка
+
+function blit(g, src, x, y, P) {
+  const w = src.width, h = src.height;
+  g.drawImage(src, x, y);
+  g.drawImage(src, 0, 0, 1, h, x - P, y, P, h);
+  g.drawImage(src, w - 1, 0, 1, h, x + w, y, P, h);
+  g.drawImage(src, 0, 0, w, 1, x, y - P, w, P);
+  g.drawImage(src, 0, h - 1, w, 1, x, y + h, w, P);
+  g.drawImage(src, 0, 0, 1, 1, x - P, y - P, P, P);
+  g.drawImage(src, w - 1, 0, 1, 1, x + w, y - P, P, P);
+  g.drawImage(src, 0, h - 1, 1, 1, x - P, y + h, P, P);
+  g.drawImage(src, w - 1, h - 1, 1, 1, x + w, y + h, P, P);
+}
+
+function buildAtlas(regions) {
+  const P = ATLAS_PAD;
+  const items = [...new Set(regions)].map((r) => ({ r, w: r.bottom ? 4 : r.map.width, h: r.bottom ? 4 : r.map.height }));
+  const area = items.reduce((s, i) => s + (i.w + 2 * P) * (i.h + 2 * P), 0);
+  const W = Math.max(...items.map((i) => i.w + 2 * P), Math.ceil(Math.sqrt(area) * 1.15));
+  // укладка полками: сначала высокие области
+  let x = 0, y = 0, row = 0;
+  for (const it of [...items].sort((a, b) => b.h - a.h)) {
+    if (x + it.w + 2 * P > W) { x = 0; y += row; row = 0; }
+    it.x = x + P; it.y = y + P;
+    x += it.w + 2 * P; row = Math.max(row, it.h + 2 * P);
+  }
+  const H = y + row;
+  const map = canvasEl(W, H, (g) => {
+    g.imageSmoothingEnabled = false;
+    for (const it of items) {
+      if (it.r.bottom) { g.fillStyle = '#fff'; g.fillRect(it.x - P, it.y - P, it.w + 2 * P, it.h + 2 * P); } else blit(g, it.r.map, it.x, it.y, P);
+    }
+  });
+  const emissive = canvasEl(W, H, (g) => {
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    for (const it of items) if (!it.r.bottom) blit(g, it.r.emissive, it.x, it.y, P);
+  });
+  const at = new Map(items.map((i) => [i.r, i]));
+  return { map: texOf(map), emissive: texOf(emissive), W, H, at };
+}
+
+// Перенос UV граней в их области атласа. У Box и Cylinder вершины граней не общие, так что
+// каждую вершину двигаем один раз. CanvasTexture переворачивает картинку по вертикали.
+function remapUV(geo, faceRegions, atlas) {
+  const uv = geo.attributes.uv, idx = geo.index, done = new Set();
+  for (const gr of geo.groups) {
+    const it = atlas.at.get(faceRegions[gr.materialIndex]);
+    for (let k = gr.start; k < gr.start + gr.count; k++) {
+      const v = idx.getX(k);
+      if (done.has(v)) continue;
+      done.add(v);
+      uv.setXY(v, (it.x + uv.getX(v) * it.w) / atlas.W, 1 - (it.y + (1 - uv.getY(v)) * it.h) / atlas.H);
+    }
+  }
+  geo.clearGroups();
+}
+
+function addFloors(b, parts) {
+  const atlas = buildAtlas(parts.flatMap((p) => p.faces));
+  parts.forEach((p) => remapUV(p.geo, p.faces, atlas));
+  for (const glass of [false, true]) {
+    const list = parts.filter((p) => p.glass === glass).map((p) => p.geo);
+    if (!list.length) continue;
+    const mat = wallMaterial(atlas.map, atlas.emissive, glass, '#ffffff');
+    const mesh = new THREE.Mesh(list.length === 1 ? list[0] : mergeGeometries(list), mat);
+    mesh.userData.building = b;
+    b.group.add(mesh);
+    b.meshes.push(mesh);
+    b.materials.add(mat);
+    pickables.push(mesh);
+  }
 }
 
 // Призма с основанием-многоугольником той же площади, что квадрат side × side.
@@ -281,6 +403,7 @@ function addBand(b, W, y, t, formats) {
   const cap = new THREE.MeshLambertMaterial({ color: THEMES[state.theme].wall });
   b.bandCaps.push(cap);
   const mesh = addBox(b, W, t, y, faceMaterials(sides, side, side, cap, cap), { sides });
+  mesh.material = compactGroups(mesh.geometry, mesh.material);
   addEdges(b, mesh, b.estimated);
   b.bands.push(mesh);
 }
@@ -300,7 +423,6 @@ function addAnnexes(b, annexes) {
     mesh.position.x = x + ANNEX_GAP + length / 2;
     b.annexMeshes.push(mesh);
     addEdges(b, mesh, a.status === 'estimate');
-    b.edges[b.edges.length - 1].scale.copy(mesh.scale);
 
     const el = document.createElement('div');
     el.className = 'label annex';
@@ -360,7 +482,7 @@ function buildModel(model) {
   const runs = model.layers?.value;
   const rand = rng(model.id);
   const b = {
-    model, group: new THREE.Group(), meshes: [], edges: [], materials: new Set(), bandCaps: [], annexLabels: [], bands: [], annexMeshes: [], loopMats: [],
+    model, group: new THREE.Group(), meshes: [], edges: [], edgeGeos: { solid: [], dashed: [] }, materials: new Set(), bandCaps: [], annexLabels: [], bands: [], annexMeshes: [], loopMats: [],
     estimated: model.total_params?.status === 'estimate',
     sides: kindOf(model).sides,
   };
@@ -380,6 +502,7 @@ function buildModel(model) {
     let y = 0;
     addBand(b, bandSide, y, t, model.input?.value || ['text']);
     y += t;
+    const parts = [];
     for (const run of runs) {
       const side = runSide(run);
       const h = run.count * FLOOR_H;
@@ -387,23 +510,22 @@ function buildModel(model) {
       const faces = sides === 4 ? 1 : 4;
       const f1 = facadeTextures(run, rand, faces, lit), f2 = facadeTextures(run, rand, faces, lit);
       const roof = roofTextures(run, rand, lit);
-      const glass = run.kind === 'moe';
-      const wallA = wallMaterial(f1.map, f1.emissive, glass, lit);
-      const wallB = wallMaterial(f2.map, f2.emissive, glass, lit);
-      const top = wallMaterial(roof.map, roof.emissive, glass, lit);
-      const bottom = wallMaterial(null, null, glass);
-      if (glass) bottom.opacity = GLASS_ALPHA;
-      const mesh = addBox(b, side, h, y, faceMaterials(sides, wallA, wallB, top, bottom), { sides });
-      addEdges(b, mesh, b.estimated);
+      const geo = prismGeometry(sides, side, h);
+      geo.translate(0, y + h / 2, 0);
+      addEdgeGeometry(b, geo, b.estimated);
+      parts.push({ geo, glass: run.kind === 'moe', faces: faceMaterials(sides, f1, f2, roof, BOTTOM) });
       if (run.loop) addLoopMark(b, run, footprint(sides, side), y, h);
       y += h;
     }
+    addFloors(b, parts);
     addBand(b, bandSide, y, t, model.output?.value || ['text']);
     y += t;
     b.W = footprint(sides, bandSide); b.height = y;
     addAnnexes(b, model.annexes);
     if (model.realtime) addRecDot(b);
   }
+
+  finishEdges(b);
 
   const el = document.createElement('div');
   el.className = 'label';
