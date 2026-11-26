@@ -873,7 +873,8 @@ function updateHighlight() {
     for (const e of b.edges) {
       // зелёные грани: дообучена из другой модели, то есть физически почти такое же здание
       e.material.color.set(sel ? th.edgeSel : b.model.retrain ? th.retrain : th.edge);
-      e.material.transparent = !visible;
+      // смена прозрачности требует пересборки шейдера, иначе приглушение не срабатывает
+      if (e.material.transparent !== !visible) { e.material.transparent = !visible; e.material.needsUpdate = true; }
       e.material.opacity = visible ? 1 : 0.15;
     }
     b.loopMats.forEach((m) => (m.opacity = visible ? 1 : 0.12));
