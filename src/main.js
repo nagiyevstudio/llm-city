@@ -69,7 +69,8 @@ const pickables = [];
 
 const container = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// Плотность пикселей не выше 1.5: на 4K и ретине разница почти не видна, а пикселей вдвое меньше.
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 container.appendChild(renderer.domElement);
 
@@ -119,7 +120,7 @@ function canvasTex(w, h, draw, srgb = true) {
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return t;
 }
 
@@ -456,7 +457,7 @@ function addPlaque(b) {
   canvas.width = 512; canvas.height = Math.round(512 * d / w);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
     new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }));
   mesh.rotation.x = -Math.PI / 2;
@@ -632,7 +633,7 @@ function addProviderSign(name, x, z) {
   canvas.width = 1024; canvas.height = 256;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(DECAL_W, DECAL_W / 4),
     new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
@@ -647,7 +648,7 @@ function addProviderSign(name, x, z) {
   const info = data.providers?.find((p) => p.name === name);
   if (info?.logo) {
     s.logo = new Image();
-    s.logo.onload = () => drawSign(s);
+    s.logo.onload = () => { drawSign(s); wake(); };
     s.logo.src = info.logo;
   }
   drawSign(s);
@@ -1087,12 +1088,33 @@ window.addEventListener('resize', () => {
   labelRenderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+// Рисуем только когда что-то меняется: в покое город не грузит процессор и видеокарту.
+// Любой ввод (мышь, тач, клавиши, колесо) и изменение окна держат отрисовку ещё ~0.4 с —
+// так подхватываются фильтры, тема, карточка и подсветка без ручных вызовов.
+let wakeUntil = 0;
+const wake = (ms = 400) => { wakeUntil = Math.max(wakeUntil, performance.now() + ms); };
+for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'touchstart', 'touchmove', 'resize'])
+  window.addEventListener(ev, () => wake(), { passive: true, capture: true });
+controls.addEventListener('change', () => wake());
+document.addEventListener('visibilitychange', () => wake());
+
+const REC_FRAME = 1000 / 5;   // мигание точек realtime в покое — 5 кадров в секунду
+let lastRender = 0;
+
 function animate(now) {
   requestAnimationFrame(animate);
-  if (!shoot.recording) renderFrame(now);   // при записи кадры ведёт режим съёмки
+  if (shoot.recording) return;   // при записи кадры ведёт режим съёмки
+  if (shoot.active) { renderFrame(now, true); return; }   // режим съёмки рисует каждый кадр, как раньше
+  const moving = controls.update();   // true, пока камера движется (в том числе по инерции)
+  const busy = moving || fly || animator.running || now < wakeUntil
+    || now - pivotShownAt < 1100;
+  if (busy || (recDots.length && now - lastRender > REC_FRAME)) {
+    lastRender = now;
+    renderFrame(now);
+  }
 }
 
-function renderFrame(now) {
+function renderFrame(now, updateControls = false) {
   if (shoot.camera(now)) fly = null;   // клип съёмки ставит камеру сам
   else {
     if (fly) {
@@ -1100,9 +1122,9 @@ function renderFrame(now) {
       const e = k * (2 - k);
       camera.position.lerpVectors(fly.p0, fly.p1, e);
       controls.target.lerpVectors(fly.t0, fly.t1, e);
+      controls.update();
       if (k === 1) fly = null;
-    }
-    controls.update();
+    } else if (updateControls) controls.update();   // в обычном режиме controls.update() зовёт animate
   }
   animator.update(now);
   if (rightDown) pivotShownAt = now;
@@ -1137,6 +1159,7 @@ async function start() {
   applyTheme();
   fitCamera(parkBox, false);
   shoot.init();
+  wake(1500);
   requestAnimationFrame(animate);
 }
 
