@@ -3141,54 +3141,55 @@
    "note": "The first multimodal model in the GLM-5 line, trained from scratch, not from GLM-5.3."
   },
   {
-   "id": "minimax-m3",
-   "name": "MiniMax M3",
+   "id": "minimax-m4",
+   "name": "MiniMax M4",
    "provider": "MiniMax",
    "kind": "llm",
-   "open_weights": true,
-   "license": "other",
+   "open_weights": false,
+   "license": null,
    "released": {
-    "value": "2026-06-02",
+    "value": "2026-12-03",
     "status": "known",
-    "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3",
-    "note": "date the weights were published on Hugging Face"
+    "source": "https://www.minimax.io/blog/m4",
+    "note": "API, M Plan and MiniMax Code; weights promised \"within the next few weeks\""
    },
    "total_params": {
-    "value": 428000000000.0,
+    "value": 2740000000000.0,
     "status": "known",
-    "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3",
-    "note": "~428B per model card"
+    "source": "https://www.minimax.io/blog/m4",
+    "note": "2.74T per the official blog and GitHub README"
    },
    "active_params": {
-    "value": 23000000000.0,
+    "value": 66000000000.0,
     "status": "known",
-    "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3",
-    "note": "~23B per model card"
+    "source": "https://www.minimax.io/blog/m4",
+    "note": "66B per token"
    },
    "layers": {
     "value": [
      {
       "count": 3,
       "kind": "dense",
-      "ffn_per_expert": 226492416
+      "ffn_per_expert": 603979776
      },
      {
-      "count": 57,
+      "count": 65,
       "kind": "moe",
-      "ffn_per_expert": 56623104,
-      "experts": 128,
-      "active": 4,
+      "ffn_per_expert": 108920832,
+      "experts": 384,
+      "active": 6,
       "shared": 1
      }
     ],
-    "status": "known",
-    "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/config.json",
-    "note": "floors: layers from bottom to top; ffn = FFN parameters of one expert; sparse MSA attention"
+    "status": "estimate",
+    "confidence": "low",
+    "source": "https://www.unite.ai/",
+    "note": "official: 68 attention layers, all on MSA2 sparse attention. Not official: 384 routed experts and 1 shared (Unite.AI). Unite.AI also says top-4, but with 2.74T that gives only ~50B active; top-6 matches the official 66B. Dense first layers carried over from M3; expert size fitted to 2.74T."
    },
    "context": {
-    "value": 1048576,
+    "value": 1000000,
     "status": "known",
-    "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3"
+    "source": "https://www.minimax.io/blog/m4"
    },
    "input": {
     "value": [
@@ -3196,32 +3197,25 @@
      "image",
      "video"
     ],
-    "status": "known",
-    "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3"
+    "status": "estimate",
+    "confidence": "medium",
+    "source": "https://github.com/MiniMax-AI/MiniMax-M4",
+    "note": "README says only \"natively multimodal\"; the list is carried over from M3"
    },
    "output": {
     "value": [
      "text"
     ],
     "status": "known",
-    "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3"
+    "source": "https://github.com/MiniMax-AI/MiniMax-M4"
    },
    "sources": [
-    "https://huggingface.co/MiniMaxAI/MiniMax-M3",
-    "https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/main/config.json"
+    "https://www.minimax.io/blog/m4",
+    "https://github.com/MiniMax-AI/MiniMax-M4",
+    "https://openrouter.ai/minimax/minimax-m4",
+    "https://www.unite.ai/"
    ],
-   "annexes": [
-    {
-     "kind": "vision",
-     "name": "vision encoder",
-     "value": 630000000.0,
-     "status": "estimate",
-     "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3",
-     "confidence": "high",
-     "note": "CLIP-ViT 32 layers × 1280 per config.json"
-    }
-   ],
-   "note": "Multimodal from the first training step: text, images, video."
+   "note": "A new, much larger pretrain replacing M3 (428B → 2.74T). MSA2 sparse attention: KV cache 4× smaller than M3; MFlashKV keeps most of the cache on SSD. Trained and served on Huawei Ascend 950DT and T-Head Zhenwu chips. Weights not yet published. $0.80 / $3.10 per million tokens."
   },
   {
    "id": "minimax-m3.1-flash",
@@ -3307,11 +3301,10 @@
    "note": "Same architecture as M3, plus sparse attention in all layers and quantization-aware training. Hugging Face shows 220B because it counts packed 4-bit weights; the model card says ~428B. minimax-community license.",
    "retrain": {
     "value": "MiniMax M3",
-    "id": "minimax-m3",
     "status": "estimate",
     "confidence": "medium",
     "source": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
-    "note": "model card: \"building on M3\"; same size, attention and quantization-aware training changed"
+    "note": "model card: \"building on M3\"; same size, attention and quantization-aware training changed; M3 itself left the park when M4 replaced it"
    }
   },
   {
