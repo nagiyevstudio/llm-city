@@ -565,6 +565,99 @@
    "note": "A new pretrain on the new Qwen4 architecture, previewed in Qwen3.8 Flash Next. API only for now; Alibaba promises open weights for smaller Qwen4 models. $1.5 / $4.5 per million tokens."
   },
   {
+   "id": "qwen4-35b-a3b",
+   "name": "Qwen4-35B-A3B",
+   "provider": "Alibaba Qwen",
+   "kind": "llm",
+   "open_weights": true,
+   "license": "apache-2.0",
+   "released": {
+    "value": "2026-12-03",
+    "status": "known",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "note": "date the weights were published on Hugging Face"
+   },
+   "total_params": {
+    "value": 35000000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "note": "35B in layers, plus 20B n-gram embeddings and 2B MTP (shown as annexes)"
+   },
+   "active_params": {
+    "value": 3000000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+   },
+   "layers": {
+    "value": [
+     {
+      "count": 40,
+      "kind": "moe",
+      "ffn_per_expert": 3145728,
+      "experts": 256,
+      "active": 8,
+      "shared": 1
+     }
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json",
+    "note": "floors: layers from bottom to top; ffn = FFN parameters of one expert (SwiGLU, 3·hidden·intermediate). Layout 10 × (3 Gated DeltaNet + 1 Qwen Sparse Attention), every layer with MoE; gated residual with 4 branches"
+   },
+   "context": {
+    "value": 1048576,
+    "status": "known",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+   },
+   "input": {
+    "value": [
+     "text",
+     "image",
+     "video"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json"
+   },
+   "output": {
+    "value": [
+     "text"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+   },
+   "annexes": [
+    {
+     "kind": "embeddings",
+     "name": "n-gram warehouse",
+     "value": 20000000000.0,
+     "status": "known",
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+     "note": "n-gram embeddings: 10M bigrams and trigrams looked up at layer 2, outside the floors"
+    },
+    {
+     "kind": "mtp",
+     "name": "MTP layer",
+     "value": 2000000000.0,
+     "status": "known",
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+     "note": "multi-token prediction: one extra layer that drafts the next tokens for faster decoding"
+    },
+    {
+     "kind": "vision",
+     "name": "vision encoder",
+     "value": 440000000.0,
+     "status": "estimate",
+     "confidence": "high",
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json",
+     "note": "ViT 27 layers × 1152 per config.json"
+    }
+   ],
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json"
+   ],
+   "note": "The first open model of the Qwen4 series: same architecture and training as Qwen4-Max, at small scale. Built for local and self-hosted use."
+  },
+  {
    "id": "qwen3.8-27b",
    "name": "Qwen3.8 27B",
    "provider": "Alibaba Qwen",
