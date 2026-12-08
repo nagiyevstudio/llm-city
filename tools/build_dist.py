@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
 SITE = DIST / 'site'
 FILES = ['index.html', 'favicon.ico', 'manifest.webmanifest', 'sw.js', 'data/models.json',
-         'src/main.js', 'src/anim.js', 'src/shoot.js', 'src/styles.css']
+         'src/main.js', 'src/anim.js', 'src/shoot.js', 'src/stats.js', 'src/styles.css', 'hit.php']
 
 # Без кэша: после обновления файлов посетители сразу видят новую версию.
 HTACCESS = """AddType application/manifest+json .webmanifest

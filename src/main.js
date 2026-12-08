@@ -4,6 +4,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createAnimator } from './anim.js';
 import { createShoot } from './shoot.js';
+import { track, trackSearch, trackView } from './stats.js';
 
 // Масштаб: этаж = 1 единица высоты, сторона этажа = sqrt(параметры слоя) / SIDE_DIV.
 // Тогда объём здания пропорционален параметрам FFN.
@@ -1011,7 +1012,9 @@ function showCard(b) {
     ${publicSources(m).length ? `<div class="sources">Sources:<br>${publicSources(m).map((s) => `<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s)}</a>`).join('<br>')}</div>` : ''}
   `;
   document.getElementById('card').hidden = false;
+  track('card', m.id);
   document.getElementById('btn-animate')?.addEventListener('click', () => {
+    track('animate', m.id);
     animator.start(b);
     if (window.innerWidth <= 720) hideCard();
   });
@@ -1062,6 +1065,7 @@ function buildFilters() {
   for (const p of providers) {
     chip(pBox, p, false, (btn) => {
       f.providers.has(p) ? f.providers.delete(p) : f.providers.add(p);
+      track('filter', `provider:${p}`);
       btn.setAttribute('aria-pressed', String(f.providers.has(p)));
       updateHighlight();
     });
@@ -1072,6 +1076,7 @@ function buildFilters() {
     if (!kinds.has(key)) continue;
     chip(kBox, k.name, false, (btn) => {
       f.kinds.has(key) ? f.kinds.delete(key) : f.kinds.add(key);
+      track('filter', `kind:${key}`);
       btn.setAttribute('aria-pressed', String(f.kinds.has(key)));
       updateHighlight();
     });
@@ -1082,6 +1087,7 @@ function buildFilters() {
     if (!present.has(key)) continue;
     chip(iBox, fm.name, false, (btn) => {
       f.inputs.has(key) ? f.inputs.delete(key) : f.inputs.add(key);
+      track('filter', `input:${key}`);
       btn.setAttribute('aria-pressed', String(f.inputs.has(key)));
       updateHighlight();
     }, fm.color);
@@ -1089,7 +1095,7 @@ function buildFilters() {
   radioChips('f-open', [['all', 'All'], ['open', 'Open'], ['closed', 'Closed']], 'open');
   radioChips('f-fresh', [['all', 'All'], ['12', 'Past year'], ['6', 'Past 6 months'], ['3', 'Past 3 months']], 'fresh');
 
-  document.getElementById('search').addEventListener('input', (e) => { f.search = e.target.value.trim(); updateHighlight(); });
+  document.getElementById('search').addEventListener('input', (e) => { f.search = e.target.value.trim(); trackSearch(f.search); updateHighlight(); });
   document.getElementById('f-reset').addEventListener('click', () => {
     f.search = ''; f.providers.clear(); f.kinds.clear(); f.inputs.clear(); f.open = 'all'; f.fresh = 'all';
     document.getElementById('search').value = '';
@@ -1104,6 +1110,7 @@ function radioChips(id, options, key) {
   const btns = options.map(([value, label]) => {
     const btn = chip(box, label, value === state.filters[key], () => {
       state.filters[key] = value;
+      track('filter', `${key}:${value}`);
       btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
       updateHighlight();
     });
@@ -1138,18 +1145,21 @@ function introSeen() { try { return localStorage.getItem('intro-seen') === '1'; 
 intro.hidden = introSeen();
 document.getElementById('intro-close').addEventListener('click', () => {
   intro.hidden = true;
+  track('intro');
   try { localStorage.setItem('intro-seen', '1'); } catch { /* приватный режим */ }
 });
 
 document.getElementById('card-close').addEventListener('click', hideCard);
 document.getElementById('fog-toggle').addEventListener('change', (e) => {
   state.fog = e.target.checked;
+  track('filter', `fog:${state.fog ? 'on' : 'off'}`);
   updateHighlight();
   if (state.selected) showCard(state.selected);
 });
 document.getElementById('btn-theme').addEventListener('click', () => {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
   applyTheme();
+  track('theme', state.theme);
 });
 document.getElementById('btn-reset').addEventListener('click', () => { hideCard(); fitCamera(); });
 
@@ -1284,6 +1294,7 @@ async function start() {
   shoot.init();
   wake(1500);
   requestAnimationFrame(animate);
+  trackView();
 }
 
 // ---------- режим съёмки (?shoot) ----------

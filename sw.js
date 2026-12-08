@@ -1,9 +1,9 @@
 // Сервис-воркер парка: сайт ставится на телефон как приложение и открывается без сети.
 // Свои файлы — сначала из сети (данные парка обновляются), при обрыве — сохранённая копия.
 // Three.js с CDN закреплён по версии и не меняется, поэтому его берём из кэша.
-const CACHE = 'model-park-v1';
+const CACHE = 'model-park-v2';
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'src/styles.css', 'src/main.js', 'src/anim.js', 'src/shoot.js',
+  './', 'index.html', 'manifest.webmanifest', 'src/styles.css', 'src/main.js', 'src/anim.js', 'src/shoot.js', 'src/stats.js',
   'data/models.json', 'assets/icons/icon.svg', 'assets/icons/icon-192.png',
 ];
 
