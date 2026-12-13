@@ -88,7 +88,7 @@ export function createShoot(env) {
     const pairShot = pose(pair, 16, 28, fit((big.W + small.W + 40) * 1.5, big.height * 1.3));
 
     // 05: GLM-5.3 Flash → таблички закрытых кварталов → открытый gpt-oss-120b перед огромным GPT-6 Astra
-    const astra = bld('gpt-6.2-astra'), oss = bld('gpt-oss-120b');
+    const astra = bld('gpt-6.3-astra'), oss = bld('gpt-oss-120b');
     // камера низко на улице между кварталами Z.ai и Xiaomi: до gpt-oss ~250, до Astra ~390 —
     // Astra выше и втрое шире, хотя стоит дальше; ближе подходить нельзя, gpt-oss заслонит весь кадр
     // взгляд правее башни, чтобы gpt-oss встал на линию взгляда, а Astra целиком вошла в кадр слева от неё

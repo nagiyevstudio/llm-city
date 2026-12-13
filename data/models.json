@@ -2130,30 +2130,30 @@
    ]
   },
   {
-   "id": "gpt-6.2-astra",
-   "name": "GPT-6.2 Astra",
+   "id": "gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
    "provider": "OpenAI",
    "kind": "llm",
    "open_weights": false,
    "license": null,
    "released": {
-    "value": "2026-11-17",
+    "value": "2026-12-11",
     "status": "known",
-    "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
+    "source": "https://openai.com/index/introducing-gpt-6-3-astra/"
    },
    "total_params": {
     "value": 3200000000000.0,
     "status": "estimate",
-    "source": "docs/research-2026-11.md",
+    "source": "docs/research-gpt-6-3-astra-accio.md",
     "confidence": "low",
-    "note": "range 2–4.8T. Logarithmic midpoint of our GPT-6 Astra estimate (3.5T) and the November research (~3T). OpenAI attributes the lower price to token efficiency and a 20% discount, not to a smaller model."
+    "note": "range 2.5–4.0T. Carried over from GPT-6.2 Astra: same knowledge cutoff, context and price ($8 / $40), so most likely the same trunk."
    },
    "active_params": {
     "value": 180000000000.0,
     "status": "estimate",
-    "source": "docs/research-2026-11.md",
+    "source": "docs/research-gpt-6-3-astra-accio.md",
     "confidence": "low",
-    "note": "range 100–250B; midpoint of 220B (GPT-6 Astra estimate) and ~150B (November research); per single pass through the floors"
+    "note": "range 110–200B; kept at the GPT-6.2 Astra estimate. Serving is ~25% faster, but OpenAI credits a new inference stack, not a smaller model; per single pass through the floors"
    },
    "layers": {
     "value": [
@@ -2196,39 +2196,41 @@
      }
     ],
     "status": "estimate",
-    "source": "docs/research-2026-11.md",
+    "source": "docs/research-gpt-6-3-astra-accio.md",
     "confidence": "low",
-    "note": "floor scheme carried over from GPT-6 Astra (prelude, recurrent core, coda); nothing about the 6.2 architecture is published; 1 shared expert; ~92% of parameters assigned to FFN"
+    "note": "floor scheme carried over from GPT-6.2 Astra (prelude, recurrent core, coda); nothing about the architecture is published; 1 shared expert; ~92% of parameters assigned to FFN"
    },
    "context": {
     "value": 1050000,
     "status": "known",
-    "source": "https://platform.openai.com/docs/models/gpt-6.2-astra",
+    "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
     "note": "input up to 922k, output up to 128k"
    },
    "input": {
     "value": [
      "text",
-     "image"
+     "image",
+     "audio"
     ],
     "status": "known",
-    "source": "https://platform.openai.com/docs/models/gpt-6.2-astra"
+    "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+    "note": "video goes through the video_read tool as frames (image tokens) plus audio, not as a separate model input"
    },
    "output": {
     "value": [
      "text"
     ],
     "status": "known",
-    "source": "https://platform.openai.com/docs/models/gpt-6.2-astra"
+    "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
    },
    "sources": [
-    "docs/research-2026-11.md",
-    "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
-    "https://platform.openai.com/docs/models/gpt-6.2-astra",
-    "https://deploymentsafety.openai.com/gpt-6-2-astra-sol",
-    "https://artificialanalysis.ai/models/gpt-6-2-astra"
+    "docs/research-gpt-6-3-astra-accio.md",
+    "https://openai.com/index/introducing-gpt-6-3-astra/",
+    "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+    "https://deploymentsafety.openai.com/gpt-6-3-astra/gpt-6-3-astra.pdf",
+    "https://artificialanalysis.ai/models/gpt-6-3-astra"
    ],
-   "note": "Likely a new pretrain, not post-training of GPT-6 Astra: the knowledge cutoff moved from Apr 30 to May 18, 2026, and OpenAI says nothing about adapting an older model. $8 / $40 per million tokens, 20% below GPT-6 Astra. Sizes are estimates; OpenAI publishes no architecture.",
+   "note": "Most likely post-training of GPT-6.2 Astra plus native audio input, not a new pretrain: the knowledge cutoff stayed at May 18, 2026, and OpenAI says nothing about a new base. Replaces GPT-6.2 Astra in ChatGPT; in the API 6.2 Astra has no shutdown date yet. Sound is processed \"directly as tokens\" (~600 tokens per minute). $8 / $40 per million tokens, unchanged. Sizes are estimates; OpenAI publishes no architecture.",
    "annexes": [
     {
      "kind": "vision",
@@ -2236,10 +2238,25 @@
      "value": 4200000000.0,
      "status": "estimate",
      "confidence": "low",
-     "source": "docs/research-2026-11.md",
+     "source": "docs/research-gpt-6-3-astra-accio.md",
      "note": "research estimate"
+    },
+    {
+     "kind": "audio",
+     "name": "audio tokenizer",
+     "value": 1000000000.0,
+     "status": "estimate",
+     "confidence": "low",
+     "source": "docs/research-gpt-6-3-astra-accio.md",
+     "note": "research estimate 0.3–2B; about 10 tokens per second of sound, codec-like compression"
     }
-   ]
+   ],
+   "retrain": {
+    "value": "GPT-6.2 Astra",
+    "status": "estimate",
+    "source": "docs/research-gpt-6-3-astra-accio.md",
+    "note": "same May 18, 2026 knowledge cutoff as GPT-6.2 Astra and only 24 days between releases; OpenAI does not state the lineage"
+   }
   },
   {
    "id": "gemini-3.5-flash-lite",
