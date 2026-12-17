@@ -48,7 +48,8 @@ description: Обновить «Парк моделей» (llm.nagiyev.com): н�
 
 Гибриды Mamba (Nemotron-H) разбираем послойно по `layers_block_type` или `block_configs`, подряд идущие одинаковые слои склеиваем в один пролёт. У слоёв без FFN в данных стоит `kind: "dense"` и `mixer`:
 - Mamba, `mixer: "mamba"`: `h × (2d + 2 × n_groups × ssm_state_size + mamba_num_heads) + d × h`, где `d = mamba_num_heads × mamba_head_dim`;
-- внимание, `mixer: "attention"`: `2 × h × heads × head_dim + 2 × h × kv_heads × head_dim`.
+- внимание, `mixer: "attention"`: `2 × h × heads × head_dim + 2 × h × kv_heads × head_dim`;
+- линейное внимание (GDP у Mistral 5), `mixer: "linear"`: сумма тензоров слоя из заголовков safetensors.
 
 Слой ViT для пристройки: `n × (4h² + 2 × h × i)`, где `i` по умолчанию `4h`. Если карточка называет размер энкодера, берём его.
 

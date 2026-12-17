@@ -79,6 +79,12 @@
    "hf_org": "thinkingmachines",
    "logo": "assets/logos/thinkingmachines.webp",
    "logo_source": "https://huggingface.co/thinkingmachines"
+  },
+  {
+   "name": "Amazon",
+   "hf_org": "Amazon-FMR",
+   "logo": "assets/logos/Amazon-FMR.webp",
+   "logo_source": "https://huggingface.co/Amazon-FMR"
   }
  ],
  "models": [
@@ -186,10 +192,9 @@
    },
    "active_params": {
     "value": 49000000000.0,
-    "status": "estimate",
-    "source": "https://kingy.ai/news/best-open-weight-ai-models-in-2026-glm-5-2-vs-deepseek-v4-vs-kimi-k2-6-vs-qwen-vs-mistral/",
-    "confidence": "high",
-    "note": "not stated in the model card; figure from a review"
+    "status": "known",
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+    "note": "49B per the comparison table in the V4.1 Flash model card"
    },
    "layers": {
     "value": [
@@ -794,48 +799,60 @@
    ]
   },
   {
-   "id": "deepseek-v4.1-flash-1017",
-   "name": "DeepSeek V4.1 Flash (1017)",
+   "id": "deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash (1214)",
    "provider": "DeepSeek",
    "open_weights": true,
    "license": "mit",
    "released": {
-    "value": "2026-10-17",
+    "value": "2026-12-14",
     "status": "known",
-    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "note": "date the weights were published on Hugging Face"
+    "source": "https://api-docs.deepseek.com/news/news261214",
+    "note": "announcement date; the weights repository was created on Dec 12"
    },
    "total_params": {
-    "value": 763000000000.0,
+    "value": 552000000000.0,
     "status": "known",
-    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "note": "from the weights on Hugging Face; FFN layers ≈545B, the rest is mostly engram embeddings"
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+    "note": "backbone, per the V4.1 Flash model card; the weights hold 763B with the engram warehouse, the DSpark drafting layers and the vision encoder"
    },
    "active_params": {
-    "value": null,
+    "value": 16000000000.0,
     "status": "known",
-    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "note": "not stated in the model card"
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+    "note": "16B while writing the answer, 8B while reading the prompt: the prompt goes only through the encoder half"
    },
    "layers": {
     "value": [
      {
-      "count": 40,
+      "count": 20,
       "kind": "moe",
       "ffn_per_expert": 35389440,
       "experts": 384,
       "active": 6,
-      "shared": 1
+      "shared": 1,
+      "part": "encoder",
+      "label": "causal encoder"
+     },
+     {
+      "count": 20,
+      "kind": "moe",
+      "ffn_per_expert": 35389440,
+      "experts": 384,
+      "active": 6,
+      "shared": 1,
+      "part": "decoder",
+      "label": "decoder"
      }
     ],
     "status": "known",
-    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/config.json",
-    "note": "floors: layers from bottom to top; ffn = FFN parameters of one expert (SwiGLU, 3·hidden·intermediate)"
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/config.json",
+    "note": "floors: layers from bottom to top; ffn = FFN parameters of one expert (SwiGLU, 3·hidden·intermediate); the 20 + 20 split is stated in the V4.1 Flash model card; config identical to 1017"
    },
    "context": {
     "value": 1048576,
     "status": "known",
-    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
    },
    "input": {
     "value": [
@@ -843,38 +860,55 @@
      "image"
     ],
     "status": "known",
-    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash"
    },
    "output": {
     "value": [
      "text"
     ],
     "status": "known",
-    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash"
    },
    "sources": [
-    "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/config.json"
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/config.json",
+    "https://api-docs.deepseek.com/news/news261214"
    ],
-   "note": "Despite the \"Flash\" name, this is 763B parameters; the often-quoted 284B refers to V4 Flash.",
+   "note": "Causal encoder-decoder: the lower 20 floors read the prompt, the upper 20 join in to write the answer. Same architecture as V4.1 Flash and 1017; the update is about autonomy, parallel tool calls and computer use.",
    "kind": "llm",
    "annexes": [
     {
      "kind": "embeddings",
      "name": "engram warehouse",
-     "value": 65536000000.0,
-     "status": "estimate",
-     "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/config.json",
-     "confidence": "medium",
-     "note": "engram embeddings, computed from the config: 16M rows × 8 heads × 256 × 2 layers ≈ 65.5B; formula not confirmed by the model card"
+     "value": 196600000000.0,
+     "status": "known",
+     "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+     "note": "conditional memory: n-gram embeddings looked up by token at layers 1 and 14; 196B per model card"
+    },
+    {
+     "kind": "mtp",
+     "name": "DSpark drafting layers",
+     "value": 14224000000,
+     "status": "known",
+     "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/main",
+     "note": "3 small MoE layers (128 experts) that draft the next tokens for faster decoding; counted from the published weights"
+    },
+    {
+     "kind": "vision",
+     "name": "vision encoder",
+     "value": 485400000,
+     "status": "known",
+     "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/main",
+     "note": "ViT 32 layers × 1024 with projector; counted from the published weights"
     }
    ],
    "retrain": {
     "value": "DeepSeek V4.1 Flash",
     "status": "estimate",
     "confidence": "medium",
-    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "note": "model card: a minor update; method not stated"
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "note": "model card: an upgraded release building on V4.1 Flash and 1017; same config, method not stated"
    }
   },
   {
@@ -944,6 +978,1264 @@
     "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/main/config.json"
    ],
    "kind": "llm"
+  },
+  {
+   "id": "mistral-5-flash",
+   "name": "Mistral 5 Flash Preview",
+   "provider": "Mistral AI",
+   "kind": "llm",
+   "open_weights": true,
+   "license": "other",
+   "released": {
+    "value": "2026-12-17",
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+    "note": "initial release per the model card changelog"
+   },
+   "total_params": {
+    "value": 422100000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+    "note": "per model card; matches the weights without the vision encoder and the MTP layer"
+   },
+   "active_params": {
+    "value": 24100000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+    "note": "per model card"
+   },
+   "layers": {
+    "value": [
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 253755392
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 253755392
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 101702912,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 22020096,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 253755392
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 188449360,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 253755392
+     }
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/main/params.json",
+    "note": "floors: layers from bottom to top, counted as sublayers; ffn = FFN parameters of one expert (squared ReLU, 2·hidden·intermediate); linear-attention (GDP) and sparse-attention layers have no FFN, so their floor shows the parameters of the layer itself and is fully lit; experts work in a compressed space; the shared expert is about 4 times larger than a regular one but drawn the same"
+   },
+   "context": {
+    "value": 1048576,
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/main/params.json"
+   },
+   "input": {
+    "value": [
+     "text",
+     "image"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+   },
+   "output": {
+    "value": [
+     "text"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+   },
+   "sources": [
+    "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+    "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/main/params.json",
+    "https://docs.mistral.ai/models"
+   ],
+   "annexes": [
+    {
+     "kind": "vision",
+     "name": "vision encoder",
+     "value": 1697140736,
+     "status": "known",
+     "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/tree/main",
+     "note": "ViT 30 layers × 2048 with projector; counted from the published weights, on top of the stated total"
+    },
+    {
+     "kind": "mtp",
+     "name": "MTP layer",
+     "value": 11540386560,
+     "status": "known",
+     "source": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/tree/main",
+     "note": "multi-token prediction: one extra MoE layer that drafts up to 3 next tokens; counted from the published weights, on top of the stated total"
+    }
+   ],
+   "note": "Trained from scratch together with NVIDIA (the NemoChonk family). Linear attention (GDP) in most mixing layers, with sparse attention in only 12 of 92 floors. Custom license: free to use and modify, but model hosting businesses and companies above $1B revenue need a separate agreement."
+  },
+  {
+   "id": "mistral-5-nano",
+   "name": "Mistral 5 Nano Preview",
+   "provider": "Mistral AI",
+   "kind": "llm",
+   "open_weights": true,
+   "license": "other",
+   "released": {
+    "value": "2026-12-17",
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "note": "initial release per the model card changelog"
+   },
+   "total_params": {
+    "value": 95200000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "note": "per model card; matches the weights without the vision encoder and the MTP layer"
+   },
+   "active_params": {
+    "value": 6700000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "note": "per model card"
+   },
+   "layers": {
+    "value": [
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 75497472
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 75497472
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 28723456,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 28723456,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 28723456,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 28723456,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 28723456,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 28723456,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 28723456,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 28723456,
+      "mixer": "attention"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "moe",
+      "ffn_per_expert": 6291456,
+      "experts": 512,
+      "active": 10,
+      "shared": 1
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 75497472
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 61705776,
+      "mixer": "linear"
+     },
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 75497472
+     }
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/params.json",
+    "note": "floors: layers from bottom to top, counted as sublayers; ffn = FFN parameters of one expert (squared ReLU, 2·hidden·intermediate); linear-attention (GDP) and sparse-attention layers have no FFN, so their floor shows the parameters of the layer itself and is fully lit; experts work in a compressed space; the shared expert is about 4 times larger than a regular one but drawn the same"
+   },
+   "context": {
+    "value": 1048576,
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/params.json"
+   },
+   "input": {
+    "value": [
+     "text",
+     "image"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+   },
+   "output": {
+    "value": [
+     "text"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+   },
+   "sources": [
+    "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/params.json",
+    "https://docs.mistral.ai/models"
+   ],
+   "annexes": [
+    {
+     "kind": "vision",
+     "name": "vision encoder",
+     "value": 1669615616,
+     "status": "known",
+     "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/tree/main",
+     "note": "ViT 30 layers × 2048 with projector; counted from the published weights, on top of the stated total"
+    },
+    {
+     "kind": "mtp",
+     "name": "MTP layer",
+     "value": 3300300288,
+     "status": "known",
+     "source": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/tree/main",
+     "note": "multi-token prediction: one extra MoE layer that drafts up to 3 next tokens; counted from the published weights, on top of the stated total"
+    }
+   ],
+   "note": "The first model Mistral pretrained jointly with NVIDIA (the NemoChonk family); runs on a single H100. Linear attention (GDP) in most mixing layers, with sparse attention in only 8 of 72 floors. Custom license: free to use and modify, but model hosting businesses and companies above $1B revenue need a separate agreement."
   },
   {
    "id": "mistral-medium-3.5",
@@ -7759,6 +9051,77 @@
     "https://huggingface.co/thinkingmachines/TML-d24-varloop-research"
    ],
    "note": "The first open looped transformer from Thinking Machines and the first building in the park whose recurrent core is confirmed by a config, not inferred. Its own architecture, not based on another model. Runs locally on a 32 GB Mac. A research twin, TML-d24-varloop-research, shares its pretraining and can run the core 1 to 5 times."
+  },
+  {
+   "id": "amazon-ergo",
+   "name": "Amazon Ergo",
+   "provider": "Amazon",
+   "kind": "llm",
+   "open_weights": true,
+   "license": "other",
+   "released": {
+    "value": "2026-12-01",
+    "status": "known",
+    "source": "https://huggingface.co/Amazon-FMR/Ergo",
+    "note": "release date per model card"
+   },
+   "total_params": {
+    "value": 1100000000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/Amazon-FMR/Ergo",
+    "note": "per model card (1,105.6B in the weights)"
+   },
+   "active_params": {
+    "value": 55000000000.0,
+    "status": "known",
+    "source": "https://huggingface.co/Amazon-FMR/Ergo",
+    "note": "per model card"
+   },
+   "layers": {
+    "value": [
+     {
+      "count": 1,
+      "kind": "dense",
+      "ffn_per_expert": 536870912
+     },
+     {
+      "count": 63,
+      "kind": "moe",
+      "ffn_per_expert": 67108864,
+      "experts": 256,
+      "active": 8,
+      "shared": 1
+     }
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/Amazon-FMR/Ergo-bf16/blob/main/config.json",
+    "note": "floors: layers from bottom to top; ffn = FFN parameters of one expert (no gate, 2·hidden·intermediate); the shared expert is twice as large as a regular one but drawn the same; every 4th layer uses global attention, the rest a 512-token window"
+   },
+   "context": {
+    "value": 1048576,
+    "status": "known",
+    "source": "https://huggingface.co/Amazon-FMR/Ergo"
+   },
+   "input": {
+    "value": [
+     "text"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/Amazon-FMR/Ergo"
+   },
+   "output": {
+    "value": [
+     "text"
+    ],
+    "status": "known",
+    "source": "https://huggingface.co/Amazon-FMR/Ergo"
+   },
+   "sources": [
+    "https://huggingface.co/Amazon-FMR/Ergo",
+    "https://huggingface.co/Amazon-FMR/Ergo-bf16/blob/main/config.json",
+    "https://www.aboutamazon.com/amazon-ergo"
+   ],
+   "note": "A model for software engineering and agents; text only. On Amazon Bedrock it costs $1 / $3 per million tokens at over 400 tokens per second. Custom license: free for commercial use, but model hosting businesses above $20M revenue need a separate agreement."
   }
  ]
 }

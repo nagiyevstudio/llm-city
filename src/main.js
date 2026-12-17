@@ -956,10 +956,10 @@ function layersSummary(runs) {
   const total = runs.reduce((s, r) => s + r.count, 0);
   const count = (f) => runs.filter(f).reduce((s, r) => s + r.count, 0);
   if (runs.some((r) => r.mixer)) {
-    // гибрид Mamba и трансформера: слои без FFN считаем по типу
+    // гибрид Mamba или линейного внимания с трансформером: слои без FFN считаем по типу
     const enc = count((r) => r.part === 'encoder');
-    return `${total}: ` + [[enc, 'encoder'], [count((r) => r.mixer === 'mamba'), 'Mamba'],
-      [count((r) => r.mixer === 'attention'), 'attention'], [count((r) => r.kind === 'moe'), 'MoE']]
+    return `${total}: ` + [[enc, 'encoder'], [count((r) => r.mixer === 'mamba'), 'Mamba'], [count((r) => r.mixer === 'linear'), 'linear attention'],
+      [count((r) => r.mixer === 'attention'), 'attention'], [count((r) => r.kind === 'dense' && !r.mixer && r.part !== 'encoder'), 'dense'], [count((r) => r.kind === 'moe'), 'MoE']]
       .filter(([n]) => n).map(([n, l]) => `${l} ${n}`).join(' + ');
   }
   if (runs.some((r) => r.part)) {
